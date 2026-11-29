@@ -26,7 +26,7 @@
 //!   `auth` Ed25519 keys), the one with the most of it and no other.
 //!
 //! `rtl` and `hackrf` (default) and `uhd` add the radios, and with them
-//! the `sdr-net` binary:
+//! the `sdr_net` command:
 //!
 //! - [`DriverRadio`], the [`Radio`] over `sdr-driver`: an RTL-SDR
 //!   (sdr-rtl), a HackRF (sdr-hackrf) or a USRP B2xx (sdr-uhd), whichever

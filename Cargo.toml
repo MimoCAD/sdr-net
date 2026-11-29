@@ -1,9 +1,9 @@
 [package]
 name = "sdr-net"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
-description = "A network server for the sdr-* radio drivers: an RTL-SDR, a HackRF or a USRP B2xx to any number of clients, in rtl_tcp and in SDR0"
+description = "A network server for the sdr-* radio drivers: an RTL-SDR, a HackRF or a USRP B2xx to many clients at once, in rtl_tcp and in SDR0"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/MimoCAD/sdr-net"
 readme = "README.md"
@@ -31,8 +31,10 @@ uhd = ["driver", "sdr-driver/uhd", "dep:sdr-uhd"]
 # was given takes control of the radio.
 auth = ["std", "dep:ed25519-dalek", "dep:getrandom"]
 
+# The command is `sdr_net`, as `rtl_tcp` is `rtl_tcp`.
 [[bin]]
-name = "sdr-net"
+name = "sdr_net"
+path = "src/main.rs"
 required-features = ["driver"]
 
 [[example]]

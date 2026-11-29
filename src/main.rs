@@ -1,4 +1,5 @@
-//! `sdr-net`: an `rtl_tcp` server for whichever radio is attached.
+//! `sdr_net`: a server, in `rtl_tcp` and in `SDR0`, for whichever radio is
+//! attached.
 
 use std::process::ExitCode;
 
@@ -6,10 +7,10 @@ use sdr_net::rtl::DEFAULT_PORT;
 use sdr_net::{DriverRadio, Event, Radio, Server};
 
 const USAGE: &str = "\
-sdr-net: a server for an RTL-SDR, a HackRF or a USRP, speaking rtl_tcp
+sdr_net: a server for an RTL-SDR, a HackRF or a USRP, speaking rtl_tcp
 and SDR0 on the one port
 
-usage: sdr-net [options]
+usage: sdr_net [options]
   -a <address>   listen address (default 127.0.0.1)
   -p <port>      listen port (default 1234)
   -u <path>      listen on a Unix socket too; its clients have authority
@@ -173,7 +174,7 @@ fn run(o: &Options) -> Result<(), Box<dyn std::error::Error>> {
             server.authorized_keys(keys);
         }
         #[cfg(not(feature = "auth"))]
-        return Err(format!("-k {path}: this sdr-net was built without the `auth` feature").into());
+        return Err(format!("-k {path}: this sdr_net was built without the `auth` feature").into());
     }
     if let Some(clients) = o.max_clients {
         server.max_clients(clients);
@@ -232,14 +233,14 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         Err(e) => {
-            eprintln!("sdr-net: {e}\n\n{USAGE}");
+            eprintln!("sdr_net: {e}\n\n{USAGE}");
             return ExitCode::from(2);
         }
     };
     match run(&o) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("sdr-net: {e}");
+            eprintln!("sdr_net: {e}");
             ExitCode::FAILURE
         }
     }

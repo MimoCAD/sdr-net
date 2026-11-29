@@ -86,7 +86,8 @@ and on a HackRF or a USRP it is already the better way to hear the radio.
 ## Quick start
 
 ```sh
-cargo run --release                 # the first radio found, on 127.0.0.1:1234
+cargo install sdr-net
+sdr_net                             # the first radio found, on 127.0.0.1:1234
 ```
 
 Then point a client at `127.0.0.1:1234`. In Gqrx the device string is
@@ -110,7 +111,7 @@ authority: 0 points; in control
 ## The server
 
 ```text
-sdr-net [options]
+sdr_net [options]
   -a <address>   listen address (default 127.0.0.1)
   -p <port>      listen port (default 1234)
   -u <path>      listen on a Unix socket too; its clients have authority
@@ -131,13 +132,15 @@ Numbers take a k, M or G suffix.
 ```
 
 ```sh
-sdr-net -l                                    # what is attached, as -d takes it
-sdr-net -d rtl:serial=00000001 -f 162.55M -s 1.024M -g 40
-sdr-net -d hackrf: -s 8M -a 0.0.0.0           # a HackRF, for the whole network
-sdr-net -a 0.0.0.0 -u /run/sdr-net.sock -c 192.168.1.20 -k authorized_keys
+sdr_net -l                                    # what is attached, as -d takes it
+sdr_net -d rtl:serial=00000001 -f 162.55M -s 1.024M -g 40
+sdr_net -d hackrf: -s 8M -a 0.0.0.0           # a HackRF, for the whole network
+sdr_net -a 0.0.0.0 -u /run/sdr_net.sock -c 192.168.1.20 -k authorized_keys
 ```
 
-`cargo install --path .` puts `sdr-net` on your path.
+`cargo install sdr-net` installs the server as the command `sdr_net`,
+named as `rtl_tcp` is. (The crate is `sdr-net`; in Rust code it is
+`sdr_net`.)
 
 Things to know:
 
@@ -274,7 +277,8 @@ public half the server was given. Keys are ordinary OpenSSH files:
 ```sh
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/sdr-net       # a key for this, with no passphrase
 cat ~/.ssh/sdr-net.pub >> authorized_keys           # on the server
-cargo run --release --features auth -- -a 0.0.0.0 -k authorized_keys
+cargo install sdr-net --features auth                # the server, with key support
+sdr_net -a 0.0.0.0 -k authorized_keys
 ```
 
 - The `authorized_keys` file is one public key per line. Blank lines,
@@ -355,7 +359,7 @@ alias client='cargo run --release --features auth --example client --'
 client radio.local:1234                                  # describe the radio
 client -k ~/.ssh/sdr-net -f 100M -s 2.4M radio.local:1234   # set it remotely, take no samples
 client -l lna=12 -l vga=5 -n 4.8M radio.local:1234 > iq.cs8 # 4.8 million samples
-client -F cs16 -n 1M /run/sdr-net.sock > iq.cs16         # over the Unix socket
+client -F cs16 -n 1M /run/sdr_net.sock > iq.cs16         # over the Unix socket
 client -r -n 1M radio.local:1234 > iq.cu8                # as an rtl_tcp client
 ```
 
@@ -405,7 +409,7 @@ use sdr_net::{Radio, Server};
 fn authority<R: Radio>(server: &mut Server<R>) -> Result<(), Box<dyn std::error::Error>> {
     // Clients of the Unix socket.
     #[cfg(unix)]
-    server.listen_unix("/run/sdr-net.sock")?;
+    server.listen_unix("/run/sdr_net.sock")?;
     // TCP clients from these addresses.
     server.control_from(["192.168.1.20".parse()?]);
     // Clients that prove one of these keys (the `auth` feature).
@@ -579,7 +583,7 @@ fn serve_one(
 | `src/radio.rs` | the `Radio` trait |
 | `src/driver.rs` | `DriverRadio`, over [sdr-driver] |
 | `src/auth.rs` | Ed25519 keys |
-| `src/main.rs` | the `sdr-net` binary |
+| `src/main.rs` | the `sdr_net` command |
 
 `rtl` is the compatibility layer and depends on `sdr`, never the reverse;
 new capabilities go into `sdr`.
