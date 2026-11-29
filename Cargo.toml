@@ -1,0 +1,54 @@
+[package]
+name = "sdr-net"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "A network server for the sdr-* radio drivers: an RTL-SDR, a HackRF or a USRP B2xx to any number of clients, in rtl_tcp and in SDR0"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/MimoCAD/sdr-net"
+readme = "README.md"
+keywords = ["sdr", "rtl-sdr", "rtl-tcp", "hackrf", "usrp"]
+categories = ["hardware-support", "network-programming", "command-line-utilities"]
+
+# docs.rs: the defaults (the server and the pure-Rust radios) and the keys.
+[package.metadata.docs.rs]
+features = ["auth"]
+
+[features]
+# no_std (with alloc) at its core: the protocol, the Radio trait and
+# `apply`, for a server on any network stack. The defaults add the TCP
+# server and the pure-Rust drivers.
+default = ["std", "rtl", "hackrf"]
+# The TCP server (std::net, threads).
+std = ["sdr-core/std"]
+# DriverRadio, over sdr-driver; it needs one radio of these at least.
+driver = ["std", "dep:sdr-driver"]
+rtl = ["driver", "sdr-driver/rtl"]
+hackrf = ["driver", "sdr-driver/hackrf"]
+# Links libuhd (see sdr-uhd's README).
+uhd = ["driver", "sdr-driver/uhd", "dep:sdr-uhd"]
+# Ed25519 keys for the server's clients: one that proves a key the server
+# was given takes control of the radio.
+auth = ["std", "dep:ed25519-dalek", "dep:getrandom"]
+
+[[bin]]
+name = "sdr-net"
+required-features = ["driver"]
+
+[[example]]
+name = "client"
+required-features = ["auth"]
+
+[dependencies]
+# zeroize: a key is wiped from memory when it is dropped.
+ed25519-dalek = { version = "3", default-features = false, features = ["zeroize"], optional = true }
+getrandom = { version = "0.4", optional = true }
+sdr-core = { version = "0.1", default-features = false }
+sdr-driver = { version = "0.1", default-features = false, optional = true }
+# Named only so that build.rs is told where libuhd is (it is used through
+# sdr-driver).
+sdr-uhd = { version = "0.1", optional = true }
+
+[dev-dependencies]
+# The end-to-end test runs on sdr-rtl's simulated dongle.
+sdr-rtl = { version = "0.1", features = ["mock"] }
